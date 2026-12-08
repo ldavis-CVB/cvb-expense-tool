@@ -24,7 +24,7 @@ export default async function handler(req, res) {
   if (action === 'extract-multi') {
     const pages = req.body.pages || [];
     claudeBody = {
-      model: 'claude-sonnet-4-6',
+      model: 'claude-sonnet-5-5',
       max_tokens: 1024,
       messages: [{ role: 'user', content: [
         ...pages.map(p => ({ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: p } })),
@@ -33,7 +33,7 @@ export default async function handler(req, res) {
     };
   } else if (action === 'extract-text') {
     claudeBody = {
-      model: 'claude-haiku-4-5-20251001',
+      model: 'claude-haiku-5-5',
       max_tokens: 512,
       messages: [{ role: 'user', content: [
         { type: 'text', text: `Extract receipt details from this email and return ONLY valid JSON, no markdown: {"date":"MM/DD/YYYY","vendor":"merchant name","description":"brief description","amount":0.00}. Use null if not found.\n\nEmail content:\n${data || req.body.text}` }
@@ -41,14 +41,14 @@ export default async function handler(req, res) {
     };
   } else if (action === 'test') {
     claudeBody = {
-      model: 'claude-haiku-4-5-20251001',
+      model: 'claude-haiku-5-5',
       max_tokens: 10,
       messages: [{ role: 'user', content: 'Hi' }]
     };
   } else {
     const isPDF = mediaType === 'application/pdf';
     claudeBody = {
-      model: 'claude-haiku-4-5-20251001',
+      model: 'claude-haiku-5-5',
       max_tokens: 512,
       messages: [{ role: 'user', content: [
         isPDF
