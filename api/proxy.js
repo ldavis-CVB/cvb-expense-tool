@@ -26,6 +26,7 @@ export default async function handler(req, res) {
     claudeBody = {
       model: 'claude-sonnet-5-5',
       max_tokens: 1024,
+      output_config: { effort: 'low' },
       messages: [{ role: 'user', content: [
         ...pages.map(p => ({ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: p } })),
         { type: 'text', text: 'These are pages from a scanned PDF. Use your best judgment to identify how many SEPARATE receipts or invoices are in this document — a single receipt may span multiple pages, and not every page break means a new receipt. Return ONLY a JSON array, one object per distinct receipt, no markdown:\n[{"date":"MM/DD/YYYY","vendor":"merchant name","description":"brief description","amount":0.00},...]' }
@@ -35,6 +36,7 @@ export default async function handler(req, res) {
     claudeBody = {
       model: 'claude-haiku-5-5',
       max_tokens: 512,
+      output_config: { effort: 'low' },
       messages: [{ role: 'user', content: [
         { type: 'text', text: `Extract receipt details from this email and return ONLY valid JSON, no markdown: {"date":"MM/DD/YYYY","vendor":"merchant name","description":"brief description","amount":0.00}. Use null if not found.\n\nEmail content:\n${data || req.body.text}` }
       ]}]
@@ -50,6 +52,7 @@ export default async function handler(req, res) {
     claudeBody = {
       model: 'claude-haiku-5-5',
       max_tokens: 512,
+      output_config: { effort: 'low' },
       messages: [{ role: 'user', content: [
         isPDF
           ? { type: 'document', source: { type: 'base64', media_type: 'application/pdf', data } }
@@ -81,7 +84,9 @@ export default async function handler(req, res) {
 
     if (action === 'test') return res.status(200).json({ status: 'ok' });
 
-    const text = result.content[0].text.replace(/^```[a-z]*\n?/i, '').replace(/```$/, '').trim();
+    const textBlock = result.content.find(b => b.type === 'text');
+    if (!textBlock) return res.status(500).json({ error: 'No text in response' });
+    const text = textBlock.text.replace(/^```[a-z]*\n?/i, '').replace(/```$/, '').trim();
     return res.status(200).send(text);
 
   } catch (e) {
