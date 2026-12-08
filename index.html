@@ -728,7 +728,9 @@ function sortExpenses() {
   expenses.sort((a, b) => {
     const da = a.date ? new Date(a.date) : new Date(0);
     const db = b.date ? new Date(b.date) : new Date(0);
-    return (isNaN(da) ? 0 : da) - (isNaN(db) ? 0 : db);
+    const dateDiff = (isNaN(da) ? 0 : da) - (isNaN(db) ? 0 : db);
+    if (dateDiff !== 0) return dateDiff;
+    return (a.vendor || '').localeCompare(b.vendor || '');
   });
 }
 
